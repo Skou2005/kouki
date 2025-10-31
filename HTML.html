@@ -1,0 +1,91 @@
+ <!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通貨換算アプリ（JPY → 各国通貨）</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/milligram/1.4.1/milligram.css">
+  <style>
+    body {
+      margin-top: 50px;
+      text-align: center;
+      background: #f8f9fa;
+    }
+    .container {
+      max-width: 480px;
+      margin: auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    select, input, button {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 1.3em;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>日本円を各国通貨に換算</h1>
+
+    <label for="amount">日本円（JPY）:</label>
+    <input type="number" id="amount" placeholder="金額を入力" min="1">
+
+    <label for="currency">換算先の通貨:</label>
+    <select id="currency">
+      <option value="USD">アメリカドル (USD)</option>
+      <option value="EUR">ユーロ (EUR)</option>
+      <option value="GBP">イギリスポンド (GBP)</option>
+      <option value="AUD">オーストラリアドル (AUD)</option>
+      <option value="CNY">中国人民元 (CNY)</option>
+      <option value="KRW">韓国ウォン (KRW)</option>
+      <option value="SGD">シンガポールドル (SGD)</option>
+    </select>
+
+    <button id="convertBtn">換算する</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById('convertBtn').addEventListener('click', async () => {
+      const amount = document.getElementById('amount').value;
+      const targetCurrency = document.getElementById('currency').value;
+      const resultDiv = document.getElementById('result');
+
+      if (!amount || amount <= 0) {
+        resultDiv.textContent = '金額を正しく入力してください。';
+        return;
+      }
+
+      try {
+        // Frankfurter API (安定版・キー不要)
+        const res = await fetch('https://api.frankfurter.app/latest?from=JPY');
+        const data = await res.json();
+
+        if (!data.rates[targetCurrency]) {
+          resultDiv.textContent = '換算レートを取得できませんでした。';
+          return;
+        }
+
+        const rate = data.rates[targetCurrency];
+        const converted = (amount * rate).toFixed(2);
+
+        resultDiv.innerHTML = `
+          💴 ${amount} 円 は <strong>${converted} ${targetCurrency}</strong> です。<br>
+          （1 JPY = ${rate.toFixed(4)} ${targetCurrency}）
+        `;
+      } catch (error) {
+        console.error(error);
+        resultDiv.textContent = 'エラーが発生しました。ネット接続を確認してください。';
+      }
+    });
+  </script>
+</body>
+</html>
